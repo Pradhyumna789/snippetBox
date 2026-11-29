@@ -3,11 +3,32 @@ package main
 import (
 	"strconv"
 	"fmt"
+	"html/template"
 	"net/http"
+	"log"
 )
 
 func home(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("Hello from Snippetbox"))
+	w.Header().Add("Server", "Go")
+
+	files := []string{
+		"/home/shocker/code/snippetBox/assets/html/pages/base.tmpl.html",
+		"/home/shocker/code/snippetBox/assets/html/pages/home.tmpl.html",
+		"/home/shocker/code/snippetBox/assets/html/pages/partials/nav.tmpl.html",
+	}
+
+	ts, err := template.ParseFiles(files...)
+	if err != nil {
+		log.Print(err.Error())
+		http.Error(w, "Internal server error", http.StatusInternalServerError )
+		return
+	}
+
+	err = ts.ExecuteTemplate(w, "base", nil)
+	if err != nil {
+		log.Print(err.Error())
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+	}
 }
 
 func snippetView(w http.ResponseWriter, r *http.Request) {
