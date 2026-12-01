@@ -7,15 +7,6 @@ import (
 	"flag"
 )
 
-package main
-
-import (
-	"os"
-	"log/slog"
-	"net/http"
-	"flag"
-)
-
 func main() {
 	// Allow the HTTP address to be overridden when starting the server.
 	addr := flag.String("addr", ":4000", "HTTP network address")
