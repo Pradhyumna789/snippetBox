@@ -8,30 +8,24 @@ import (
 )
 
 func main() {
-	// Allow the HTTP address to be overridden when starting the server.
-	addr := flag.String("addr", ":4000", "HTTP network address")
-	flag.Parse()
+    addr := flag.String("addr", ":4000", "HTTP network address")
+    flag.Parse()
 
-	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
+    logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 
-	// Create a request multiplexer to route incoming HTTP requests.
-	mux := http.NewServeMux()
+    mux := http.NewServeMux()
 
-	// Serve files from assets/static. Strip the /static URL prefix so that
-	// the remaining path matches the file structure on disk.
-	fileServer := http.FileServer(http.Dir("/home/shocker/code/snippetBox/assets/static"))
-	mux.Handle("GET /static/", http.StripPrefix("/static", fileServer))
+    fileServer := http.FileServer(http.Dir("/home/shocker/code/snippetBox/assets/static"))
+    mux.Handle("GET /static/", http.StripPrefix("/static", fileServer))
 
-	// Register handlers for the application routes.
-	mux.HandleFunc("GET /{$}", home)
-	mux.HandleFunc("GET /snippet/view/{id}", snippetView)
-	mux.HandleFunc("GET /snippet/create", snippetCreate)
-	mux.HandleFunc("POST /snippet/create", snippetCreatePost)
+    mux.HandleFunc("GET /{$}", home)
+    mux.HandleFunc("GET /snippet/view/{id}", snippetView)
+    mux.HandleFunc("GET /snippet/create", snippetCreate)
+    mux.HandleFunc("POST /snippet/create", snippetCreatePost)
 
-	logger.Info("starting server on", "addr", *addr)
+    logger.Info("starting server on", "addr", *addr)
 
-	// Start the server and terminate with an error if it cannot run.
-	err := http.ListenAndServe(*addr, mux)
-	logger.Error(err.Error())
-	os.Exit(1)
+    err := http.ListenAndServe(*addr, mux)
+    logger.Error(err.Error())
+    os.Exit(1)
 }
