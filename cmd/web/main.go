@@ -1,7 +1,17 @@
 package main
 
 import (
-	"log"
+	"os"
+	"log/slog"
+	"net/http"
+	"flag"
+)
+
+package main
+
+import (
+	"os"
+	"log/slog"
 	"net/http"
 	"flag"
 )
@@ -10,6 +20,8 @@ func main() {
 	// Allow the HTTP address to be overridden when starting the server.
 	addr := flag.String("addr", ":4000", "HTTP network address")
 	flag.Parse()
+
+	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 
 	// Create a request multiplexer to route incoming HTTP requests.
 	mux := http.NewServeMux()
@@ -25,9 +37,11 @@ func main() {
 	mux.HandleFunc("GET /snippet/create", snippetCreate)
 	mux.HandleFunc("POST /snippet/create", snippetCreatePost)
 
-	log.Printf("starting server on %s", *addr)
+	logger.Info("starting server on", "addr", *addr)
 
 	// Start the server and terminate with an error if it cannot run.
 	err := http.ListenAndServe(*addr, mux)
-	log.Fatal(err)
+	logger.Error(err.Error())
+	os.Exit(1)
 }
+
