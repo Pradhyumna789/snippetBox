@@ -7,10 +7,12 @@ import (
 	"flag"
 	"database/sql"
 	_"github.com/go-sql-driver/mysql"
+	"github.com/Pradhyumna789/snippetBox/internal/models"
 )
 
 type application struct {
 	logger *slog.Logger
+	snippets *models.SnippetModel
 }
 
 func main() {
@@ -31,6 +33,7 @@ func main() {
 
 	app := &application{
 		logger: logger,
+		snippets: &models.SnippetModel{DB: db},
 	}
 
 	logger.Info("starting server on", "addr", *addr)
