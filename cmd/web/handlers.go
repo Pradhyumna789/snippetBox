@@ -4,61 +4,60 @@ import (
 	"errors"
 	"strconv"
 	"fmt"
-	// "html/template"
 	"net/http"
 	"github.com/Pradhyumna789/snippetBox/internal/models"
 )
 
 func (app *application) home(w http.ResponseWriter, r *http.Request) {
-	w.Header().Add("Server", "Go")
+    w.Header().Add("Server", "Go")
+    
+    snippets, err := app.snippets.Latest()
+    if err != nil {
+        app.serverError(w, r, err)
+        return
+    }
 
-	snippets, err := app.snippets.Latest()
-	if err != nil {
-		app.serverError(w, r, err)
-		return
-	}
+    data := app.newTemplateData(r)
+    data.Snippets = snippets 
 
-	for _, snippet := range snippets {
-		fmt.Fprintf(w, "%+v\n", snippet)
-	}
-
-	// files := []string{
-	// 	"/home/shocker/code/snippetBox/assets/html/pages/base.tmpl.html",
-	// 	"/home/shocker/code/snippetBox/assets/html/pages/home.tmpl.html",
-	// 	"/home/shocker/code/snippetBox/assets/html/pages/partials/nav.tmpl.html",
-	// }
-
-	// ts, err := template.ParseFiles(files...)
-	// if err != nil {
-	// 	app.serverError(w, r, err)
-	// 	return
-	// }
-
-	// err = ts.ExecuteTemplate(w, "base", nil)
-	// if err != nil {
-	// 	app.serverError(w, r, err)
-	// }
+    // Use the new render helper.
+    err = app.render(w, r, http.StatusOK, "home.tmpl.html", data)
+    if err != nil {
+        app.serverError(w, r, err)
+    }
 }
+
 
 func (app *application) snippetView(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.Atoi(r.PathValue("id")) 
-	if err != nil || id < 1 {
-		http.NotFound(w, r)
-		return
-	}
+    id, err := strconv.Atoi(r.PathValue("id"))
+    if err != nil || id < 1 {
+        http.NotFound(w, r)
+        return
+    }
 
-	s, err := app.snippets.Get(id)
-	if err != nil {
-		switch {
-			case errors.Is(err, models.ErrNoRecord):
-				http.NotFound(w, r)
-			default:
-				app.serverError(w, r, err)
-		}
-	}
+    snippet, err := app.snippets.Get(id)
+    if err != nil {
+        switch {
+        case errors.Is(err, models.ErrNoRecord):
+            http.NotFound(w, r)
+        default:
+            app.serverError(w, r, err)
+        }
+        return
+    }
 
-	fmt.Fprintf(w, "%+v", s)
+    // Call the newTemplateData() helper to get a templateData struct containing
+    // the 'default' data (which for now is just the current year), and add the snippets slice to it.
+    data := app.newTemplateData(r)
+    data.Snippet = snippet
+
+    // Use the new render helper.
+    err = app.render(w, r, http.StatusOK, "view.tmpl.html", data)
+    if err != nil {
+        app.serverError(w, r, err)
+    }
 }
+
 
 func (app *application) snippetCreate(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("Display a form for creating a new snippet"))
