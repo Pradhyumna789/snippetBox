@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"flag"
+	"html/template"
 	"database/sql"
 	_"github.com/go-sql-driver/mysql"
 	"github.com/Pradhyumna789/snippetBox/internal/models"
@@ -13,6 +14,7 @@ import (
 type application struct {
 	logger *slog.Logger
 	snippets *models.SnippetModel
+	templateCache map[string]*template.Template
 }
 
 func main() {
@@ -31,9 +33,16 @@ func main() {
 
 	defer db.Close()
 
+	templateCache, err := newTemplateCache()
+    if err != nil {
+        logger.Error(err.Error())
+        os.Exit(1)
+    }
+
 	app := &application{
 		logger: logger,
 		snippets: &models.SnippetModel{DB: db},
+		templateCache: templateCache,
 	}
 
 	logger.Info("starting server on", "addr", *addr)
