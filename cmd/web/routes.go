@@ -2,9 +2,10 @@ package main
 
 import (
 	"net/http"
+	"github.com/justinas/alice"
 )
 
-func (app *application) routes() *http.ServeMux {
+func (app *application) routes() http.Handler {
 	// Create a request multiplexer to route incoming HTTP requests.
 	mux := http.NewServeMux() 
 
@@ -19,5 +20,7 @@ func (app *application) routes() *http.ServeMux {
 	mux.HandleFunc("GET /snippet/create", app.snippetCreate)
 	mux.HandleFunc("POST /snippet/create", app.snippetCreatePost)
 
-	return mux;
+	standard := alice.New(app.recoverPanic, app.logRequest, commonHeaders);
+
+	return standard.Then(mux)
 }

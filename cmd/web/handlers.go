@@ -9,8 +9,6 @@ import (
 )
 
 func (app *application) home(w http.ResponseWriter, r *http.Request) {
-    w.Header().Add("Server", "Go")
-    
     snippets, err := app.snippets.Latest()
     if err != nil {
         app.serverError(w, r, err)
@@ -64,10 +62,6 @@ func (app *application) snippetCreate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (app *application) snippetCreatePost(w http.ResponseWriter, r *http.Request) {
-	// w.Header().Add("Server", "Go")
-	// w.WriteHeader(http.StatusCreated)
-	// w.Write([]byte("Saving a new snippet"))
-
 	title := "O snail"
     content := "O snail\nClimb Mount Fuji,\nBut slowly, slowly!\n\n– Kobayashi Issa"
     expires := 7
