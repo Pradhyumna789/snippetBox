@@ -9,8 +9,10 @@ import (
 
 type templateData struct {
     CurrentYear int
-    Snippet models.Snippet
-	Snippets []models.Snippet
+    Snippet     models.Snippet
+	Snippets    []models.Snippet
+    Form        any
+    Flash       string
 }
 
 // A humanDate function which returns a nicely formatted string
