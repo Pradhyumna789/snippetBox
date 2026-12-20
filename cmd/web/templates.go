@@ -13,6 +13,7 @@ type templateData struct {
 	Snippets    []models.Snippet
     Form        any
     Flash       string
+    IsAuthenticated bool
 }
 
 // A humanDate function which returns a nicely formatted string
