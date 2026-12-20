@@ -8,6 +8,7 @@ import (
 	"html/template"
 	"database/sql"
 	"time"
+	"crypto/tls"
 	"github.com/alexedwards/scs/mysqlstore" 
     "github.com/alexedwards/scs/v2"         
 	"github.com/go-playground/form/v4"
@@ -18,6 +19,7 @@ import (
 type application struct {
 	logger *slog.Logger
 	snippets *models.SnippetModel
+	users *models.UserModel
 	templateCache map[string]*template.Template
 	formDecoder   *form.Decoder
 	sessionManager *scs.SessionManager
@@ -50,10 +52,16 @@ func main() {
 	sessionManager := scs.New()
 	sessionManager.Store = mysqlstore.New(db)
 	sessionManager.Lifetime = 12 * time.Hour
+	sessionManager.Cookie.Secure = true
+
+	tlsConfig := &tls.Config {
+		MinVersion: tls.VersionTLS13,
+	}
 
 	app := &application{
 		logger: logger,
 		snippets: &models.SnippetModel{DB: db},
+		users: &models.UserModel{DB: db},
 		templateCache: templateCache,
 		formDecoder:   formDecoder,
 		sessionManager: sessionManager,
@@ -63,12 +71,13 @@ func main() {
 		Addr: *addr,
 		Handler: app.routes(),
 		ErrorLog: slog.NewLogLogger(logger.Handler(), slog.LevelWarn),
+		TLSConfig: tlsConfig,
 	}
 
 	logger.Info("starting server on", "addr", srv.Addr)
 
 	// Start the server and terminate with an error if it cannot run.
-	err = srv.ListenAndServe() 
+	err = srv.ListenAndServeTLS("/home/shocker/code/snippetBox/assets/tls/cert.pem", "/home/shocker/code/snippetBox/assets/tls/key.pem") 
 	logger.Error(err.Error())
 	os.Exit(1)
 }
