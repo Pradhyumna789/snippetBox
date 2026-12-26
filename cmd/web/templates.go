@@ -5,6 +5,8 @@ import (
 	"html/template"
     "path/filepath"
     "time"
+    "io/fs"
+    "github.com/Pradhyumna789/snippetBox/assets"
 )
 
 type templateData struct {
@@ -14,6 +16,7 @@ type templateData struct {
     Form        any
     Flash       string
     IsAuthenticated bool
+    CSRFToken       string
 }
 
 // A humanDate function which returns a nicely formatted string
@@ -30,7 +33,7 @@ var functions = template.FuncMap{
 func newTemplateCache() (map[string]*template.Template, error) {
     cache := map[string]*template.Template{}
 
-    pages, err := filepath.Glob("/home/shocker/code/snippetBox/assets/html/pages/*.tmpl.html")
+    pages, err := fs.Glob(assets.Files, "html/pages/*.tmpl.html")
     if err != nil {
         return nil, err
     }
@@ -38,20 +41,15 @@ func newTemplateCache() (map[string]*template.Template, error) {
     for _, page := range pages {
         name := filepath.Base(page)
 
-        // Parse the base template file into a template set.
-        ts, err := template.New(name).Funcs(functions).ParseFiles("/home/shocker/code/snippetBox/assets/html/base.tmpl.html")
-        if err != nil {
-            return nil, err
+        patterns := []string{
+            "html/base.tmpl.html",
+            "html/partials/*.tmpl.html",
+            page,
         }
 
-        // Call the ParseGlob() method **on this template set** to add any partials.
-        ts, err = ts.ParseGlob("/home/shocker/code/snippetBox/assets/html/partials/*.tmpl.html")
-        if err != nil {
-            return nil, err
-        }
-
-        // Call the ParseFiles() method **on this template set** to add the page template.
-        ts, err = ts.ParseFiles(page)
+        // Use ParseFS() instead of ParseFiles() to parse the template files 
+        // from the assets.Files embedded filesystem.
+        ts, err := template.New(name).Funcs(functions).ParseFS(assets.Files, patterns...)
         if err != nil {
             return nil, err
         }

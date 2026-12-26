@@ -2,18 +2,19 @@ package main
 
 import (
 	"net/http"
-	"github.com/justinas/alice"
+    "github.com/justinas/alice"
+    "github.com/Pradhyumna789/snippetBox/assets"
 )
 
 
 func (app *application) routes() http.Handler {
     mux := http.NewServeMux()
 
-    fileServer := http.FileServer(http.Dir("./assets/static/"))
-    mux.Handle("GET /static/", http.StripPrefix("/static", fileServer))
+    virtualFileServer := http.FileServerFS(assets.Files)
+    mux.Handle("GET /static/", virtualFileServer)
 
     // Unprotected application routes using the "dynamic" middleware chain.
-    dynamic := alice.New(app.sessionManager.LoadAndSave)
+    dynamic := alice.New(app.sessionManager.LoadAndSave, preventCSRF, app.authenticate)
 
     mux.Handle("GET /{$}", dynamic.ThenFunc(app.home))
     mux.Handle("GET /snippet/view/{id}", dynamic.ThenFunc(app.snippetView))
