@@ -10,6 +10,7 @@ import (
 	"time"
 	"crypto/tls"
 	"github.com/alexedwards/scs/mysqlstore" 
+	"github.com/justinas/nosurf"
     "github.com/alexedwards/scs/v2"         
 	"github.com/go-playground/form/v4"
 	_"github.com/go-sql-driver/mysql"
@@ -30,6 +31,7 @@ func main() {
 	addr := flag.String("addr", ":4000", "HTTP network address")
 	dsn := flag.String("dsn", "web:Omvwsuv200319@/snippetbox?parseTime=true", "MySQL data source name")
 	flag.Parse()
+
 
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 
@@ -95,4 +97,15 @@ func openDB(dsn string) (*sql.DB, error) {
 	}
 
 	return db, nil
+}
+
+func preventCSRF(next http.Handler) http.Handler {
+	csrfHandler := nosurf.New(next)
+	csrfHandler.SetBaseCookie(http.Cookie{
+		Path: "/",
+		HttpOnly: true,
+		Secure: true,
+	})
+
+	return csrfHandler
 }
